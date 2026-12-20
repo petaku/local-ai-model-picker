@@ -4,6 +4,21 @@
 
 ## English
 
+### v0.4.0
+
+- **Update model list** button: downloads the model list from `data/catalog.json` in this repository, validates it, keeps it in
+  `%APPDATA%\LocalAiModelPicker`, and shows the model count, the date of the data and when it was last fetched. A failed or invalid
+  download keeps the current list and shows the error.
+- The model list moved out of the code into `data/catalog.json` (still embedded in the exe as the default). You can also drop your own
+  file with the same format into `%APPDATA%\LocalAiModelPicker\catalog.json`.
+- **Search Hugging Face**: search GGUF models on huggingface.co and see, per repo, the best ~Q4+ quantization that fits this machine with its
+  real file size and an `ollama run hf.co/<repo>:<quant>` command; **Built-in list** goes back. Gated/private repos are skipped. The Ollama command form is untested.
+- **Search Ollama library**: same idea for the official models on ollama.com/library, with the download size of each tag. Ollama has no search API, so this
+  reads its web pages and may stop working if the site changes its markup.
+- 19 new UI texts (7 for the model list, 7 for Hugging Face, 5 for the Ollama library, minus 1 replaced), translated into all 14 languages (not reviewed by native speakers).
+- Note: the button needs `data/catalog.json` to be present on the `main` branch of the repository; until it is pushed the download fails with HTTP 404.
+- The shipped model list was written from memory and has not been verified against ollama.com.
+
 ### v0.3.0
 
 A Windows desktop app that detects your hardware and recommends local AI models that fit it.
@@ -44,6 +59,21 @@ recommendations.
 ---
 
 ## ภาษาไทย
+
+### v0.4.0
+
+- ปุ่ม **ปรับปรุงรายการโมเดล**: ดาวน์โหลดรายการโมเดลจาก `data/catalog.json` ใน repo นี้ ตรวจความถูกต้อง เก็บไว้ใน
+  `%APPDATA%\LocalAiModelPicker` และแสดงจำนวนโมเดล วันที่ของข้อมูล และเวลาที่ดึงล่าสุด ถ้าดาวน์โหลดไม่สำเร็จหรือไฟล์ไม่ถูกต้อง
+  จะคงรายการเดิมและแสดงข้อผิดพลาด
+- ย้ายรายการโมเดลออกจากโค้ดไปอยู่ใน `data/catalog.json` (ยังฝังใน exe เป็นค่าเริ่มต้น) และวางไฟล์รูปแบบเดียวกันของตัวเองที่
+  `%APPDATA%\LocalAiModelPicker\catalog.json` ได้
+- **ค้นหาใน Hugging Face**: ค้นหาโมเดล GGUF บน huggingface.co และดูต่อ repo ว่า quantization ระดับ ~Q4 ขึ้นไปที่ดีที่สุดที่เครื่องนี้รันได้คืออะไร
+  พร้อมขนาดไฟล์จริงและคำสั่ง `ollama run hf.co/<repo>:<quant>` ปุ่ม **รายการในแอป** ใช้กลับ ข้าม repo แบบ gated/private รูปแบบคำสั่ง Ollama ยังไม่ได้ทดสอบ
+- **ค้นหาใน Ollama library**: แนวเดียวกันสำหรับโมเดลทางการบน ollama.com/library พร้อมขนาดดาวน์โหลดของแต่ละ tag Ollama ไม่มี API ค้นหา
+  จึงอ่านจากหน้าเว็บ และอาจใช้ไม่ได้ถ้าเว็บเปลี่ยนโครงสร้างหน้า
+- เพิ่มข้อความ UI ใหม่สุทธิ 19 รายการ (7 สำหรับรายการโมเดล, 7 สำหรับ Hugging Face, 5 สำหรับ Ollama library, ลบ 1 ที่แทนที่แล้ว) แปลครบ 14 ภาษา (ยังไม่ได้ให้เจ้าของภาษาตรวจ)
+- หมายเหตุ: ปุ่มนี้ต้องมีไฟล์ `data/catalog.json` บน branch `main` ของ repo ก่อน ถ้ายังไม่ได้ push จะดาวน์โหลดไม่สำเร็จ (HTTP 404)
+- รายการโมเดลที่มากับแอปเขียนจากความจำ ยังไม่ได้ตรวจสอบกับ ollama.com
 
 ### v0.3.0
 

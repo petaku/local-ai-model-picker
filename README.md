@@ -14,6 +14,11 @@ graphics), type the VRAM or RAM yourself and the list updates instantly.
   grouped by where they run: **GPU** (fast), **GPU+RAM** (slower) or **CPU** (slow), with the best quantization that fits.
 - **Rating** (1-5 stars): a rough suitability score for *this* machine (model size vs. speed). It is a heuristic, not a benchmark.
 - **Task filter**: general, coding, reasoning, vision.
+- **Update model list** button: downloads the latest model list from this repository (`data/catalog.json`) and shows when it was last fetched.
+- **Search Hugging Face**: type a term (e.g. `qwen coder`) to search GGUF models on huggingface.co. Each result shows the best quantization (about Q4 or better)
+  that fits your machine, with the **real file size** from Hugging Face, and a command like `ollama run hf.co/<user>/<repo>:<quant>`.
+  **Search Ollama library** does the same for the official models on ollama.com/library (commands like `ollama run qwen3:4b`).
+  **Built-in list** goes back to the bundled models.
 - **Copy button**: copies the model's Ollama tag (e.g. `llama3.2:1b`) to the clipboard.
 - **14 UI languages**: Arabic (right-to-left), Burmese, Chinese, German, English, French, Hindi, Japanese, Khmer, Korean, Lao,
   Portuguese, Spanish, Thai. The choice is remembered; the default follows the Windows UI language.
@@ -53,6 +58,40 @@ powershell -File installer\build-installer.ps1
 
 This produces `dist\ModelPicker-Setup-<version>.exe`; the version comes from `Cargo.toml`.
 
+## Model list
+
+The models are data, not code: `data/catalog.json` (embedded in the exe as the default). Each entry has a name, an Ollama tag,
+total and active parameters (billions), a task and a note; file sizes are computed from the parameters.
+
+- **Update model list** downloads `https://raw.githubusercontent.com/petaku/local-ai-model-picker/main/data/catalog.json`, validates it,
+  and stores it in `%APPDATA%\LocalAiModelPicker\catalog.json`. The window shows the model count, the date of the data and when it was last fetched.
+  If the download or the file is invalid, the current list is kept and the error is shown.
+- You can also place your own file with the same format at that path. A downloaded copy that is older than the list built into a newer app version is ignored.
+- The shipped list was written from memory and is **not verified** against ollama.com. Check a tag before relying on it.
+
+### Hugging Face search
+
+Uses the public Hugging Face API (no account or token): the 12 most-downloaded GGUF repos for your term, then the file list of each.
+
+- Sizes are real file sizes (split files are added up). Vision projector, draft and imatrix files are ignored.
+- Gated and private repos are left out, because Ollama cannot pull them without a token.
+- Only about-Q4-or-better quantizations are offered (at least 0.55 GB per billion parameters); a 1-2 bit quant is not recommended even if it fits.
+- The rating treats every repo as a dense model (total parameters), so Mixture-of-Experts models are rated lower than they deserve.
+  The task column is guessed from the repo name and tags.
+- The `ollama run hf.co/...` form was written from memory of how Ollama pulls Hugging Face GGUF files and has **not been tried** here. Check it on your machine.
+- The app never downloads model files itself; it only gives you the command.
+
+### Ollama library search
+
+Ollama has no public search API, so the app reads the web pages `ollama.com/search?q=...` and `ollama.com/library/<name>/tags` (up to 8 models per search).
+**This depends on the site's markup: if ollama.com changes its pages, the search may return nothing until the parser is updated** (`src/ollama.rs` has tests built on real markup).
+
+- Sizes are the download sizes listed on each tag page. One row per model: the largest size whose default (plain) tag fits your GPU, otherwise the largest
+  usable on GPU+RAM or CPU. A bare size tag such as `qwen3:4b` pulls Ollama's default build, shown as `~Q4`.
+- Only official library models are listed (not community `user/model` ones); embedding models and cloud-only tags are skipped.
+- Mixture-of-Experts tags such as `30b-a3b` use their active parameters for the speed check, like the built-in list.
+- The app only reads public pages and gives you the command; it downloads no model files.
+
 ## Translations
 
 Texts live in `lang/<code>.txt` (`key=value` per line). English fills any missing key. When adding a key, add it to all
@@ -66,7 +105,8 @@ For testing, set `MODEL_PICKER_LANG=<code>` to force a language without saving i
 ## Layout
 
 - `src/hardware.rs`: CPU/RAM and GPU/VRAM detection
-- `src/catalog.rs`: model catalog; sizes are computed from parameter counts
+- `src/catalog.rs`, `data/catalog.json`: model list loading, validation and download; the data itself
+- `src/hf.rs`, `src/ollama.rs`, `src/net.rs`: Hugging Face search, Ollama library search (web pages), shared HTTP GET
 - `src/recommend.rs`: fit logic (GPU / GPU+RAM / CPU) and rating
 - `src/i18n.rs`, `lang/*.txt`: translations, language detection and saved choice
 - `ui/app.slint`: UI

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "updated": "2026-12-20",
+  "notes": "Hand-written from memory and NOT verified against ollama.com. Sizes are computed from params_b; check tags before relying on them.",
+  "quants": [
+    { "name": "Q8_0", "gb_per_b": 1.07 },
+    { "name": "Q5_K_M", "gb_per_b": 0.71 },
+    { "name": "Q4_K_M", "gb_per_b": 0.61 }
+  ],
+  "models": [
+    { "name": "Qwen3 0.6B", "ollama": "qwen3:0.6b", "params_b": 0.6, "active_b": 0.6, "task": "general", "note": "tiny, very fast" },
+    { "name": "Llama 3.2 1B", "ollama": "llama3.2:1b", "params_b": 1.2, "active_b": 1.2, "task": "general", "note": "tiny" },
+    { "name": "Gemma 3 1B", "ollama": "gemma3:1b", "params_b": 1.0, "active_b": 1.0, "task": "general", "note": "tiny" },
+    { "name": "Llama 3.2 3B", "ollama": "llama3.2:3b", "params_b": 3.2, "active_b": 3.2, "task": "general", "note": "small, good for low-end PCs" },
+    { "name": "Qwen3 4B", "ollama": "qwen3:4b", "params_b": 4.0, "active_b": 4.0, "task": "general", "note": "strong for its size" },
+    { "name": "Gemma 3 4B", "ollama": "gemma3:4b", "params_b": 4.3, "active_b": 4.3, "task": "vision", "note": "multimodal" },
+    { "name": "Llama 3.1 8B", "ollama": "llama3.1:8b", "params_b": 8.0, "active_b": 8.0, "task": "general", "note": "solid all-rounder" },
+    { "name": "Qwen3 8B", "ollama": "qwen3:8b", "params_b": 8.2, "active_b": 8.2, "task": "general", "note": "multilingual (good Thai support)" },
+    { "name": "Gemma 3 12B", "ollama": "gemma3:12b", "params_b": 12.2, "active_b": 12.2, "task": "vision", "note": "multimodal" },
+    { "name": "Phi-4 14B", "ollama": "phi4:14b", "params_b": 14.7, "active_b": 14.7, "task": "reasoning", "note": "strong reasoning/STEM" },
+    { "name": "Qwen3 14B", "ollama": "qwen3:14b", "params_b": 14.8, "active_b": 14.8, "task": "general", "note": "multilingual" },
+    { "name": "Mistral Small 3.2 24B", "ollama": "mistral-small3.2:24b", "params_b": 24.0, "active_b": 24.0, "task": "general", "note": "strong general model" },
+    { "name": "Gemma 3 27B", "ollama": "gemma3:27b", "params_b": 27.0, "active_b": 27.0, "task": "vision", "note": "multimodal" },
+    { "name": "Qwen3 32B", "ollama": "qwen3:32b", "params_b": 32.8, "active_b": 32.8, "task": "general", "note": "high quality" },
+    { "name": "Qwen3 30B-A3B (MoE)", "ollama": "qwen3:30b", "params_b": 30.5, "active_b": 3.3, "task": "general", "note": "MoE: fast despite size, needs memory" },
+    { "name": "gpt-oss 20B (MoE)", "ollama": "gpt-oss:20b", "params_b": 21.0, "active_b": 3.6, "task": "reasoning", "note": "MoE, ~13 GB native 4-bit" },
+    { "name": "gpt-oss 120B (MoE)", "ollama": "gpt-oss:120b", "params_b": 117.0, "active_b": 5.1, "task": "reasoning", "note": "MoE, workstation class" },
+    { "name": "Llama 3.3 70B", "ollama": "llama3.3:70b", "params_b": 70.6, "active_b": 70.6, "task": "general", "note": "needs 48GB+ VRAM or lots of RAM" },
+    { "name": "DeepSeek-R1 Distill 7B", "ollama": "deepseek-r1:7b", "params_b": 7.6, "active_b": 7.6, "task": "reasoning", "note": "chain-of-thought" },
+    { "name": "DeepSeek-R1 Distill 14B", "ollama": "deepseek-r1:14b", "params_b": 14.8, "active_b": 14.8, "task": "reasoning", "note": "chain-of-thought" },
+    { "name": "DeepSeek-R1 Distill 32B", "ollama": "deepseek-r1:32b", "params_b": 32.8, "active_b": 32.8, "task": "reasoning", "note": "chain-of-thought" },
+    { "name": "Qwen2.5-Coder 3B", "ollama": "qwen2.5-coder:3b", "params_b": 3.1, "active_b": 3.1, "task": "coding", "note": "autocomplete-sized" },
+    { "name": "Qwen2.5-Coder 7B", "ollama": "qwen2.5-coder:7b", "params_b": 7.6, "active_b": 7.6, "task": "coding", "note": "" },
+    { "name": "Qwen2.5-Coder 14B", "ollama": "qwen2.5-coder:14b", "params_b": 14.8, "active_b": 14.8, "task": "coding", "note": "" },
+    { "name": "Qwen2.5-Coder 32B", "ollama": "qwen2.5-coder:32b", "params_b": 32.8, "active_b": 32.8, "task": "coding", "note": "best open coder in this list" },
+    { "name": "Qwen2.5-VL 7B", "ollama": "qwen2.5vl:7b", "params_b": 8.3, "active_b": 8.3, "task": "vision", "note": "image understanding" },
+    { "name": "Llama 3.2 Vision 11B", "ollama": "llama3.2-vision:11b", "params_b": 10.7, "active_b": 10.7, "task": "vision", "note": "image understanding" }
+  ]
+}

@@ -130,9 +130,14 @@ pub fn system_language() -> &'static str {
     FALLBACK
 }
 
-fn settings_path() -> Option<std::path::PathBuf> {
+/// Per-user data folder: `%APPDATA%\LocalAiModelPicker` (settings.txt, catalog.json, catalog.meta).
+pub fn app_dir() -> Option<std::path::PathBuf> {
     let base = std::env::var_os("APPDATA")?;
-    Some(std::path::PathBuf::from(base).join("LocalAiModelPicker").join("settings.txt"))
+    Some(std::path::PathBuf::from(base).join("LocalAiModelPicker"))
+}
+
+fn settings_path() -> Option<std::path::PathBuf> {
+    Some(app_dir()?.join("settings.txt"))
 }
 
 pub fn saved_language() -> Option<&'static str> {

@@ -29,6 +29,13 @@ export global T {
     in property <string> col-task;
     in property <string> col-command;
     in property <string> copy;
+    in property <string> update-button;
+    in property <string> updating;
+    in property <string> hf-search;
+    in property <string> hf-searching;
+    in property <string> hf-clear;
+    in property <string> ollama-search;
+    in property <string> search-placeholder;
     in property <[string]> languages;
     in-out property <int> language-index;
 }
@@ -66,7 +73,16 @@ export component AppWindow inherits Window {
     in property <[Row]> rows;
     in property <string> status;
     in property <bool> status-error;
+    in property <string> catalog-info;
+    in property <bool> catalog-busy;
+    in-out property <string> hf-query;
+    in property <bool> hf-busy;
+    in property <bool> hf-active;
 
+    callback update-catalog();
+    callback hf-search(string);
+    callback ollama-search(string);
+    callback hf-clear();
     callback gpu-selected(int);
     callback language-selected(int);
     callback changed();
@@ -166,6 +182,58 @@ export component AppWindow inherits Window {
                     current-index <=> root.task-index;
                     selected(_) => { root.changed(); }
                 }
+            }
+        }
+
+        // Hugging Face search (GGUF models, real file sizes)
+        FlexboxLayout {
+            flex-direction: T.rtl ? row-reverse : row;
+            flex-wrap: no-wrap;
+            alignment: stretch;
+            spacing: 12px;
+            cross-axis-alignment: center;
+            LineEdit {
+                text <=> root.hf-query;
+                min-width: 300px;
+                horizontal-stretch: 1;
+                horizontal-alignment: T.rtl ? right : left;
+                placeholder-text: T.search-placeholder;
+                accepted(_) => { if (!root.hf-busy) { root.hf-search(root.hf-query); } }
+            }
+            Button {
+                text: root.hf-busy ? T.hf-searching : T.hf-search;
+                enabled: !root.hf-busy;
+                clicked => { root.hf-search(root.hf-query); }
+            }
+            Button {
+                text: root.hf-busy ? T.hf-searching : T.ollama-search;
+                enabled: !root.hf-busy;
+                clicked => { root.ollama-search(root.hf-query); }
+            }
+            Button {
+                text: T.hf-clear;
+                enabled: root.hf-active && !root.hf-busy;
+                clicked => { root.hf-clear(); }
+            }
+        }
+
+        // Model list: update button + where the data comes from / when it was last fetched
+        FlexboxLayout {
+            flex-direction: T.rtl ? row-reverse : row;
+            flex-wrap: no-wrap;
+            alignment: stretch;
+            spacing: 12px;
+            cross-axis-alignment: center;
+            Button {
+                text: root.catalog-busy ? T.updating : T.update-button;
+                enabled: !root.catalog-busy;
+                clicked => { root.update-catalog(); }
+            }
+            Cell {
+                text: root.catalog-info;
+                color: #808080;
+                font-size: 12px;
+                horizontal-stretch: 1;
             }
         }
 
