@@ -1,0 +1,25 @@
+[package]
+name = "model-picker"
+version = "0.3.0"
+edition = "2021"
+description = "Recommend local AI models (LLMs) based on this Windows machine's hardware"
+build = "build.rs"
+
+[dependencies]
+arboard = "3"
+sysinfo = { version = "0.30", default-features = false }
+slint = { version = "1", default-features = false, features = ["std", "backend-winit", "renderer-femtovg", "compat-1-2"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = ["Win32_Graphics_Dxgi", "Win32_Globalization"] }
+
+[build-dependencies]
+slint-build = "1"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

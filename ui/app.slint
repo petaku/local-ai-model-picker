@@ -1,0 +1,239 @@
+import { Button, ComboBox, LineEdit, ListView } from "std-widgets.slint";
+
+export struct Row {
+    name: string,
+    quant: string,
+    size: string,
+    fit: string,
+    fit-level: int,
+    rating: string,
+    task: string,
+    cmd: string,
+    note: string,
+}
+
+// All translatable texts live here; Rust fills them from lang/<code>.txt.
+export global T {
+    in property <bool> rtl: false;
+    // Per-language UI font ("" = default); fixes wrong CJK fallback fonts.
+    in property <string> font-family;
+    in property <string> vram-label;
+    in property <string> ram-label;
+    in property <string> task-label;
+    in property <[string]> task-names;
+    in property <string> col-model;
+    in property <string> col-quant;
+    in property <string> col-size;
+    in property <string> col-runs-on;
+    in property <string> col-rating;
+    in property <string> col-task;
+    in property <string> col-command;
+    in property <string> copy;
+    in property <[string]> languages;
+    in-out property <int> language-index;
+}
+
+// Mirrored text alignment for right-to-left languages.
+component Cell inherits Text {
+    horizontal-alignment: T.rtl ? right : left;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+component Label inherits Text {
+    color: #808080;
+    font-size: 12px;
+    horizontal-alignment: T.rtl ? right : left;
+}
+
+export component AppWindow inherits Window {
+    title: "Local AI Model Picker v" + root.app-version;
+    icon: @image-url("../assets/icon.png");
+    default-font-family: T.font-family;
+    preferred-width: 1040px;
+    preferred-height: 700px;
+    min-width: 860px;
+    min-height: 520px;
+
+    in property <string> app-version;
+    in property <string> cpu-info;
+    in property <string> ram-info;
+    in property <[string]> gpus;
+    in-out property <int> gpu-index;
+    in-out property <string> vram-text;
+    in-out property <string> ram-text;
+    in-out property <int> task-index: 0;
+    in property <[Row]> rows;
+    in property <string> status;
+    in property <bool> status-error;
+
+    callback gpu-selected(int);
+    callback language-selected(int);
+    callback changed();
+    callback copy-model(string);
+
+    VerticalLayout {
+        padding: 20px;
+        spacing: 14px;
+
+        // Title + language menu (the "Language" label stays in English on purpose)
+        FlexboxLayout {
+            flex-direction: T.rtl ? row-reverse : row;
+            flex-wrap: no-wrap;
+            alignment: stretch;
+            spacing: 10px;
+            cross-axis-alignment: center;
+            Text {
+                text: "Local AI Model Picker";
+                font-size: 24px;
+                font-weight: 600;
+            }
+            Text {
+                text: "v" + root.app-version;
+                font-size: 12px;
+                color: #808080;
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Text { text: "Language"; color: #808080; font-size: 12px; }
+            ComboBox {
+                model: T.languages;
+                current-index <=> T.language-index;
+                min-width: 150px;
+                selected(_) => { root.language-selected(self.current-index); }
+            }
+        }
+
+        // Hardware card
+        Rectangle {
+            border-radius: 8px;
+            background: #80808018;
+            border-width: 1px;
+            border-color: #80808040;
+            VerticalLayout {
+                padding: 14px;
+                spacing: 6px;
+                Cell { text: "CPU:  " + root.cpu-info; }
+                Cell { text: "RAM:  " + root.ram-info; }
+                FlexboxLayout {
+                    flex-direction: T.rtl ? row-reverse : row;
+                    flex-wrap: no-wrap;
+                    spacing: 10px;
+                    cross-axis-alignment: center;
+                    Text { text: "GPU:"; }
+                    ComboBox {
+                        model: root.gpus;
+                        current-index <=> root.gpu-index;
+                        min-width: 380px;
+                        selected(_) => { root.gpu-selected(self.current-index); }
+                    }
+                }
+            }
+        }
+
+        // Inputs
+        FlexboxLayout {
+            flex-direction: T.rtl ? row-reverse : row;
+            flex-wrap: no-wrap;
+            spacing: 16px;
+            VerticalLayout {
+                spacing: 4px;
+                Label { text: T.vram-label; }
+                LineEdit {
+                    text <=> root.vram-text;
+                    width: 300px;
+                    horizontal-alignment: T.rtl ? right : left;
+                    placeholder-text: "12";
+                    edited(_) => { root.changed(); }
+                }
+            }
+            VerticalLayout {
+                spacing: 4px;
+                Label { text: T.ram-label; }
+                LineEdit {
+                    text <=> root.ram-text;
+                    width: 160px;
+                    horizontal-alignment: T.rtl ? right : left;
+                    placeholder-text: "32";
+                    edited(_) => { root.changed(); }
+                }
+            }
+            VerticalLayout {
+                spacing: 4px;
+                Label { text: T.task-label; }
+                ComboBox {
+                    model: T.task-names;
+                    width: 170px;
+                    current-index <=> root.task-index;
+                    selected(_) => { root.changed(); }
+                }
+            }
+        }
+
+        Cell {
+            text: root.status;
+            color: root.status-error ? #d13438 : #808080;
+            font-size: 12px;
+            overflow: elide;
+            height: 18px;
+        }
+
+        // Header
+        FlexboxLayout {
+            flex-direction: T.rtl ? row-reverse : row;
+            flex-wrap: no-wrap;
+            alignment: stretch;
+            spacing: 8px;
+            padding-left: 10px;
+            padding-right: 10px;
+            Cell { text: T.col-model; width: 190px; font-weight: 600; }
+            Cell { text: T.col-quant; width: 70px; font-weight: 600; }
+            Cell { text: T.col-size; width: 70px; font-weight: 600; }
+            Cell { text: T.col-runs-on; width: 130px; font-weight: 600; }
+            Cell { text: T.col-rating; width: 110px; font-weight: 600; }
+            Cell { text: T.col-task; width: 90px; font-weight: 600; }
+            Cell { text: T.col-command; font-weight: 600; horizontal-stretch: 1; }
+            Rectangle { width: 80px; }
+        }
+
+        ListView {
+            for r in root.rows: Rectangle {
+                height: 36px;
+                border-radius: 6px;
+                background: ta.has-hover ? #80808022 : transparent;
+                ta := TouchArea { }
+                FlexboxLayout {
+                    flex-direction: T.rtl ? row-reverse : row;
+                    flex-wrap: no-wrap;
+                    alignment: stretch;
+                    cross-axis-alignment: center;
+                    spacing: 8px;
+                    padding-left: 10px;
+                    padding-right: 10px;
+                    Cell { text: r.name; width: 190px; }
+                    Cell { text: r.quant; width: 70px; }
+                    Cell { text: r.size; width: 70px; }
+                    Cell {
+                        text: r.fit;
+                        width: 130px;
+                        font-weight: 600;
+                        color: r.fit-level == 0 ? #1f9d55 : r.fit-level == 1 ? #d9822b : #d13438;
+                    }
+                    Cell { text: r.rating; width: 110px; color: #e6a817; }
+                    Cell { text: r.task; width: 90px; }
+                    Cell {
+                        text: "ollama run " + r.cmd + (r.note != "" ? "   · " + r.note : "");
+                        horizontal-stretch: 1;
+                        // command + English note stay left-to-right text
+                        horizontal-alignment: left;
+                    }
+                    Button {
+                        text: T.copy;
+                        width: 80px;
+                        height: 30px;
+                        clicked => { root.copy-model(r.cmd); }
+                    }
+                }
+            }
+        }
+    }
+}
